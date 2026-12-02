@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speak first, Perfect later</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔥</text></svg>">
+<style>
+:root{
+  --bg:#f5f3ec; --surface:#ffffff; --surface2:#efece2; --ink:#15202b; --muted:#5c6876; --line:#e0dccf;
+  --accent:#c9401a; --accent-ink:#ffffff; --accent-soft:#fde6da;
+  --ok:#17794a; --ok-soft:#dbf1e4; --warn:#a86400; --warn-soft:#fdeccb; --bad:#b3261e; --bad-soft:#fbdedb;
+  --r:14px; --shadow:0 1px 2px rgba(20,30,40,.06),0 8px 24px rgba(20,30,40,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1317; --surface:#172027; --surface2:#1e2931; --ink:#e8eef2; --muted:#93a2ae; --line:#28353f;
+    --accent:#ff9361; --accent-ink:#2a0e02; --accent-soft:#40200f;
+    --ok:#5fd394; --ok-soft:#143524; --warn:#f0b24a; --warn-soft:#3b2d12; --bad:#ff8a80; --bad-soft:#44201d;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1317; --surface:#172027; --surface2:#1e2931; --ink:#e8eef2; --muted:#93a2ae; --line:#28353f;
+  --accent:#ff9361; --accent-ink:#2a0e02; --accent-soft:#40200f;
+  --ok:#5fd394; --ok-soft:#143524; --warn:#f0b24a; --warn-soft:#3b2d12; --bad:#ff8a80; --bad-soft:#44201d;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(900px 520px at 100% -8%,color-mix(in srgb,var(--accent) 11%,transparent),transparent 70%),radial-gradient(700px 480px at -10% 30%,color-mix(in srgb,#b3245a 7%,transparent),transparent 70%),var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.2;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:1.5rem;margin-bottom:6px}
+h3{font-size:1.05rem}
+p{margin:0 0 10px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+.muted{color:var(--muted)} .small{font-size:.875rem}
+.en{font-family:Georgia,"Times New Roman",serif;font-style:italic}
+
+header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:12px;padding:10px 0}
+.brand{font-weight:800;letter-spacing:-.02em;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.brand i{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-style:normal;font-size:.75rem}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+.tab{border:0;background:none;color:var(--muted);font:inherit;font-weight:600;font-size:.92rem;padding:8px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+.icon-btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;width:36px;height:36px;cursor:pointer;font-size:1rem;flex:none}
+@media (max-width:640px){.brand span{display:none}}
+
+main{padding:28px 0 80px}
+section.page{display:none} section.page.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.lead{color:var(--muted);max-width:68ch;margin-bottom:22px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.stack>*+*{margin-top:14px}
+.sec{margin-top:34px}
+.eyebrow{font-size:.75rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
+
+.hero{background:linear-gradient(125deg,#d94a17 0%,#c42b2e 50%,#7d1a55 100%);color:#fff;border-radius:22px;padding:36px 28px;position:relative;overflow:hidden}
+.hero:after{content:"B2";position:absolute;right:-10px;bottom:-60px;font-size:230px;font-weight:900;opacity:.09;letter-spacing:-.06em}
+.hero h1{font-size:clamp(2rem,5.4vw,3.4rem);letter-spacing:-.03em}
+.hero h1 span{opacity:.6}
+.hero p{max-width:56ch;opacity:.92;margin-top:12px}
+.path{display:flex;align-items:center;gap:10px;margin-top:20px;flex-wrap:wrap;font-weight:700}
+.path span{padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.16)}
+.path span.goal{background:#fff;color:#8a1c3c}
+.stat b{display:block;font-size:1.9rem;letter-spacing:-.03em;line-height:1.1}
+.stat span{color:var(--muted);font-size:.875rem}
+.people{display:flex;gap:10px;flex-wrap:wrap}
+.person{display:flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-weight:700}
+.person i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-style:normal;font-size:.8rem}
+
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:700;background:var(--surface2)}
+.chip.ok{background:var(--ok-soft);color:var(--ok)} .chip.warn{background:var(--warn-soft);color:var(--warn)} .chip.bad{background:var(--bad-soft);color:var(--bad)}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:600;font-size:.9rem;padding:8px 14px;border-radius:10px;cursor:pointer}
+.btn:hover{border-color:var(--muted)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spread{justify-content:space-between}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.roles{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.role{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface);border-top:4px solid var(--c)}
+.role small{display:block;color:var(--muted);font-weight:700;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase}
+.role b{font-size:1.1rem}
+.pick{border:1px solid var(--line);background:var(--surface);color:var(--muted);font:inherit;font-weight:700;font-size:.9rem;padding:7px 14px;border-radius:999px;cursor:pointer}
+.pick[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.pick:disabled{opacity:.4;cursor:not-allowed}
+
+.step{display:grid;grid-template-columns:54px 1fr;gap:14px;align-items:center}
+.step .n{width:54px;height:54px;border-radius:14px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:800;font-size:1.2rem}
+ul.tight{margin:8px 0 0;padding-left:18px} ul.tight li{margin:4px 0}
+
+.ag{display:grid;grid-template-columns:86px 1fr;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.ag:first-child{border-top:0}
+.ag .t{font-variant-numeric:tabular-nums;font-weight:800;color:var(--accent)}
+.ag .t small{display:block;color:var(--muted);font-weight:600}
+details{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:0 16px}
+details+details{margin-top:8px}
+summary{cursor:pointer;font-weight:700;padding:13px 0;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";font-size:1.2rem;color:var(--muted)}
+details[open] summary:after{content:"–"}
+details .body{padding:12px 0 14px;border-top:1px solid var(--line)}
+.say{background:var(--surface2);border-left:3px solid var(--accent);padding:8px 12px;border-radius:0 8px 8px 0;margin:6px 0}
+
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--surface2);white-space:nowrap}
+
+.timer{border-radius:var(--r);padding:26px 20px;text-align:center;background:var(--surface2);transition:background .3s,color .3s}
+.timer .clock{font-size:clamp(3rem,12vw,5.5rem);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.04em;line-height:1}
+.timer[data-s="g"]{background:#1b8a55;color:#fff}.timer[data-s="y"]{background:#e9b21c;color:#231a00}.timer[data-s="r"]{background:#c62f25;color:#fff}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface);flex-wrap:wrap}
+.seg button{border:0;background:none;color:var(--muted);font:inherit;font-weight:600;font-size:.85rem;padding:7px 12px;cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.topic{font-size:1.35rem;font-family:Georgia,serif;min-height:3.4em;display:grid;place-items:center;text-align:center;padding:10px}
+
+.rule{border-left:5px solid var(--bad)}
+.big{font-size:2.6rem;font-weight:900;letter-spacing:-.04em;color:var(--bad);line-height:1}
+.simrow{display:grid;grid-template-columns:130px 1fr;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.simrow:first-of-type{border-top:0}
+.days{display:flex;gap:6px;flex-wrap:wrap}
+.day{width:52px;padding:6px 0;border-radius:10px;border:1px solid transparent;background:var(--ok-soft);color:var(--ok);font:inherit;font-weight:800;font-size:.78rem;cursor:pointer;line-height:1.3}
+.day[aria-pressed="true"]{background:var(--bad-soft);color:var(--bad)}
+.verdict{border-radius:12px;padding:14px 16px;margin-top:12px;font-weight:700}
+.verdict.ok{background:var(--ok-soft);color:var(--ok)}.verdict.warn{background:var(--warn-soft);color:var(--warn)}.verdict.bad{background:var(--bad-soft);color:var(--bad)}
+a.lk{color:var(--accent);font-weight:700}
+a.linkcard{display:block;color:inherit;text-decoration:none}a.linkcard:hover{border-color:var(--accent)}a.linkcard b{color:var(--accent)}
+.idea{padding:14px 0;border-top:1px solid var(--line)}
+.idea:first-child{border-top:0}
+
+.phase{border-top:4px solid var(--c)}
+.wk{display:grid;grid-template-columns:70px 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:.92rem}
+.wk b{color:var(--muted)}
+.qs{list-style:none;margin:0;padding:0;counter-reset:q}
+.qs li{counter-increment:q;display:grid;grid-template-columns:32px 1fr;gap:12px;padding:11px 0;border-top:1px solid var(--line);align-items:start}
+.qs li:first-child{border-top:0;padding-top:0}.qs li:last-child{padding-bottom:0}
+.qs li:before{content:counter(q);width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:800;font-size:.9rem}
+.gloss{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 24px;margin:10px 0 0}
+.gloss div{padding:9px 0;border-top:1px solid var(--line)}
+.gloss dt{font-weight:800;display:inline}.gloss dd{display:inline;margin:0;color:var(--muted)}
+a.btn{text-decoration:none;display:inline-block}
+.set{background:var(--surface2);border-radius:12px;padding:14px}
+.set .say{background:var(--surface);margin:8px 0 0}
+.setn{font-weight:800;font-size:.95rem}
+.setn small{display:inline-block;font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-right:6px}
+.pop{animation:fade .35s ease}
+.hr2{display:grid;grid-template-columns:84px 1fr;gap:14px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.hr2:first-of-type{border-top:0}
+.rule .hr2{flex:1}
+.card.today{display:grid;grid-template-columns:1.1fr 1fr auto;gap:22px;align-items:center;margin-top:14px;background:linear-gradient(120deg,var(--accent-soft),var(--surface) 70%)}
+.today .tbig{font-size:1.45rem;font-weight:800;letter-spacing:-.02em;line-height:1.25;margin:2px 0}
+.today .potd{border-left:3px solid var(--accent);padding-left:14px}
+.today .potd .en{font-size:1.1rem}
+.live{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--bad);margin-right:6px;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+@media (max-width:820px){.card.today{grid-template-columns:1fr}}
+.tl{display:flex;align-items:flex-start;margin:16px 0}
+.tl span{flex:none;text-align:center;font-weight:800;font-size:.85rem}
+.tl span:before{content:"";display:block;width:16px;height:16px;border-radius:50%;background:var(--accent);margin:0 auto 6px;box-shadow:0 0 0 4px var(--accent-soft)}
+.tl small{display:block;font-weight:500;color:var(--muted)}
+.tl i{flex:1;height:2px;background:var(--line);margin-top:7px}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);margin-top:12px}
+.fs{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px 14px;margin-right:26px;text-align:center;box-shadow:var(--shadow)}
+.fs:last-child{margin-right:0}
+.fs:not(:last-child):after{content:"→";position:absolute;right:-22px;top:50%;transform:translateY(-50%);font-weight:800;color:var(--accent);font-size:1.25rem}
+.fs em,.spirit em{font-style:normal;font-size:2rem;display:block;line-height:1.2}
+.fs b{display:block;margin:6px 0 2px}
+.fs span{color:var(--muted);font-size:.86rem;line-height:1.4;display:block}
+.loop{text-align:center;font-weight:700;color:var(--accent);margin:14px 0 0}
+.spirit{text-align:center}.spirit h3{margin:8px 0 4px}.spirit p{margin:0;color:var(--muted);font-size:.92rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.chips>*{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:700;font-size:.9rem;text-decoration:none;color:var(--ink)}
+.chips a{color:var(--accent);border-color:var(--accent)}
+.abar{display:flex;gap:8px;flex-wrap:wrap}
+.ab{flex:var(--f) 1 120px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 8px;text-align:center;box-shadow:var(--shadow)}
+.ab em{font-style:normal;font-size:1.5rem;display:block}.ab b{display:block;font-size:.95rem}.ab small{color:var(--accent);font-weight:800}
+.person:nth-child(6) i{background:#fff0c9;color:#8a5a00}.person:nth-child(7) i{background:#d6f0f3;color:#0b6470}
+.rule .grid .hr2{border-top:0;padding:8px 0}
+@media (max-width:760px){.flow{grid-template-columns:1fr 1fr;gap:12px}.fs{margin-right:0}.fs:after{display:none}}
+.lens{display:flex;gap:6px;flex-wrap:wrap}
+.lens span{text-align:center;border-radius:10px;background:var(--surface2);padding:6px 12px;font-weight:800}
+.lens span.full{background:var(--accent);color:var(--accent-ink)}
+.lens small{display:block;font-weight:600;opacity:.75;font-size:.72rem}
+.bhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.cclock{font-size:1.9rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.03em;line-height:1.1}
+.cclock span{color:var(--muted);font-size:1.1rem;font-weight:700}
+.ab{transition:opacity .3s,box-shadow .3s,background .3s}
+.ab.on{background:var(--accent-soft);border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.ab.done{opacity:.45}
+.ab .left{display:block;font-weight:800;font-size:.85rem;margin-top:2px;font-variant-numeric:tabular-nums}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.brow{display:flex;justify-content:space-between;align-items:center;gap:10px 16px;flex-wrap:wrap}
+.brow h3{font-size:1.05rem}
+.board select{font:inherit;font-weight:700;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:4px 8px;margin-left:4px}
+#here .pick[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+#here .pick.hat[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+#here .pick[aria-pressed="false"]{text-decoration:line-through;opacity:.6}
+.hb{margin-left:4px;padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.22);font-size:.8rem}
+.pr{display:grid;grid-template-columns:32px 1fr auto;gap:12px;align-items:center;padding:6px 10px;line-height:1.35;border-radius:12px;border:1px solid transparent;transition:opacity .3s,background .3s}
+.pr+.pr{margin-top:4px}
+.pr em{font-style:normal;font-size:1.4rem;text-align:center}
+.pr .pt{text-align:right;white-space:nowrap}
+.pr .pt b{display:block}
+.pr .pt small{color:var(--muted);font-variant-numeric:tabular-nums}
+.pr.on{background:var(--accent-soft);border-color:var(--accent)}
+.pr.on .pt small{color:var(--accent);font-weight:800}
+.pr.done{opacity:.45}
+/* ---- lively layer ---- */
+.brand i{background:linear-gradient(135deg,#ff8a1f,#d9361e);box-shadow:0 2px 8px rgba(217,54,30,.35)}
+.brand svg{animation:flick 1.7s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes flick{50%{transform:scale(1.1) rotate(-4deg)}}
+.card{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+a.linkcard:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(20,30,40,.06),0 16px 36px rgba(20,30,40,.1)}
+.rv{opacity:0;transform:translateY(16px);transition:opacity .5s ease,transform .5s ease}
+.rv.in{opacity:1;transform:none}
+.btn{transition:transform .15s ease,filter .15s ease,border-color .15s ease}
+.btn:active{transform:scale(.97)} .btn.pri:hover{filter:brightness(1.08)}
+.stat em{font-style:normal;font-size:1.5rem;display:block;margin-bottom:6px}
+.stat b{color:var(--accent)}
+.person{transition:transform .2s ease}.person:hover{transform:translateY(-2px) rotate(-1deg)}
+.person:nth-child(1) i{background:#ffe0cf;color:#b3390f}.person:nth-child(2) i{background:#fde1ee;color:#a81d5c}
+.person:nth-child(3) i{background:#dcebff;color:#1557b0}.person:nth-child(4) i{background:#e6e0fb;color:#5a3fb5}
+.person:nth-child(5) i{background:#d9f1e3;color:#17794a}
+.hero{box-shadow:0 18px 50px rgba(196,43,46,.28)}
+.bubbles{position:absolute;right:26px;top:22px;bottom:22px;width:240px;display:none;pointer-events:none}
+.bubbles span{position:absolute;background:rgba(255,255,255,.96);color:#7d1a3a;font-family:Georgia,serif;font-style:italic;padding:8px 14px;border-radius:16px 16px 16px 4px;box-shadow:0 6px 18px rgba(0,0,0,.2);animation:float 5s ease-in-out infinite alternate;white-space:nowrap}
+.bubbles span:nth-child(1){top:4%;left:0}
+.bubbles span:nth-child(2){top:30%;right:0;border-radius:16px 16px 4px 16px;animation-delay:-1.5s}
+.bubbles span:nth-child(3){top:56%;left:14px;animation-delay:-3s}
+.bubbles span:nth-child(4){top:80%;right:8px;border-radius:16px 16px 4px 16px;animation-delay:-2.2s}
+@keyframes float{from{transform:translateY(-7px)}to{transform:translateY(7px)}}
+@media (min-width:980px){.bubbles{display:block}.hero h1{max-width:9em}}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:12px 0 8px}
+.wd{border:1px solid var(--line);border-radius:12px;padding:8px 2px;text-align:center;background:var(--surface)}
+.wd b{display:block;font-size:.7rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.wd span{display:block;font-size:1.05rem;line-height:1.55;min-height:1.55em}
+.wd.call{background:var(--accent-soft);border-color:transparent}
+.wd.today{outline:2px solid var(--accent);outline-offset:1px}
+.wd.today b{color:var(--accent)}
+.timer[data-s="r"]{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(198,47,37,.25)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+@media print{.rv{opacity:1!important;transform:none!important}}
+footer{color:var(--muted);font-size:.8rem;text-align:center;padding:0 16px 40px}
+@media (max-width:560px){.hero{padding:26px 20px}.card{padding:16px}.ag{grid-template-columns:70px 1fr}.simrow{grid-template-columns:1fr}}
+@media print{header.top,.btn,.icon-btn{display:none}section.page{display:block!important;margin-bottom:30px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap bar">
+  <div class="brand"><i><svg viewBox="0 0 24 24" width="18" height="18" fill="#fff" aria-hidden="true"><path d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.610 17.410 3.800 13.500.670zM11.710 19c-1.780 0-3.220-1.400-3.220-3.140 0-1.620 1.050-2.760 2.810-3.120 1.770-.360 3.600-1.210 4.620-2.580.390 1.290.590 2.650.590 4.040 0 2.650-2.150 4.800-4.800 4.800z"/></svg></i><span>Speak first, Perfect later</span></div>
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+  <button class="icon-btn" id="theme" title="Light / dark" aria-label="Switch light or dark theme">◐</button>
+</div></header>
+
+<main class="wrap">
+
+<!-- ============ OVERVIEW ============ -->
+<section class="page" id="p-home">
+  <div class="hero">
+    <div class="eyebrow" style="color:#ffe1c4">English speaking group · 7 members</div>
+    <h1>Speak first. <span>Perfect later.</span></h1>
+    <p>Seven people, one goal. We learn to speak by speaking, and we do it together. Mistakes are welcome here. Silence is not.</p>
+    <div class="bubbles" aria-hidden="true"><span>What about you?</span><span>I think so, because…</span><span>Let me think.</span><span>Do you agree?</span></div>
+    <div class="path"><span>A2 – B1</span>→<span class="goal">B2 · clear, confident conversation</span></div>
+  </div>
+
+  <div class="card today" id="today"></div>
+
+  <div class="grid g4" style="margin-top:14px">
+    <div class="card stat"><em>👥</em><b>7</b><span>members, all equal, no leader</span></div>
+    <div class="card stat"><em>📚</em><b>10+ min</b><span>self-study a day, Monday to Saturday</span></div>
+    <div class="card stat"><em>🎥</em><b>3 calls</b><span>a week, 25 to 45 minutes: Mon, Wed, Fri at 20:30</span></div>
+    <div class="card stat"><em>🧠</em><b>2</b><span>shared docs that grow after every call</span></div>
+  </div>
+
+  <div class="sec"><div class="eyebrow">Our spirit</div><h2>We get better together</h2>
+    <div class="grid g3" style="margin-top:12px">
+      <div class="card spirit"><em>🤝</em><h3>We show up for each other</h3><p>When you join, six people get a better call.</p></div>
+      <div class="card spirit"><em>🔥</em><h3>Mistakes are welcome</h3><p>Your mistake today is a lesson for all seven of us.</p></div>
+      <div class="card spirit"><em>🧠</em><h3>We build knowledge together</h3><p>Every call adds new phrases and corrections to our shared docs.</p></div>
+    </div></div>
+
+  <div class="sec"><div class="eyebrow">How it works</div><h2>One loop, three times a week</h2>
+    <div class="flow">
+      <div class="fs"><em>📚</em><b>Study alone</b><span>10+ minutes, any time, your way</span></div>
+      <div class="fs"><em>📸</em><b>Post your proof</b><span>It reminds a teammate to study</span></div>
+      <div class="fs"><em>💬</em><b>Talk together</b><span>25 to 45 minutes, everyone speaks</span></div>
+      <div class="fs"><em>📝</em><b>Save what we learn</b><span>Phrases and mistakes go into shared docs</span></div>
+    </div>
+    <p class="loop">🔁 Then we use them in the next call.</p>
+    <div class="row" style="justify-content:center;margin-top:12px"><button class="btn" data-go="study">How self-study works →</button><button class="btn" data-go="call">How the call works →</button></div>
+  </div>
+
+  <div class="sec"><div class="eyebrow">Start here</div><h2>Your first week in five steps</h2>
+    <div class="card" style="margin-top:12px"><ol class="qs">
+      <li><span><b>Say hello.</b> Open <a class="lk" href="https://www.facebook.com/messages/t/2386023051801991" target="_blank" rel="noopener">our Messenger group ↗</a>, save the <a class="lk" href="https://meet.google.com/zmm-sjav-ymn" target="_blank" rel="noopener">Google Meet link ↗</a>, and fill in your row in the <a class="lk" href="https://docs.google.com/spreadsheets/d/1m2K44LP9znJEe71s1Sk6p7SA10TnySc4-f8LRXiS2lc/edit" target="_blank" rel="noopener">Member info sheet ↗</a>.</span></li>
+      <li><span><b>Study 10 minutes or more, Monday to Saturday.</b> Any time, any method.</span></li>
+      <li><span><b>Post your proof on the same day.</b> One photo and one line: “Today I learned…”.</span></li>
+      <li><span><b>Join the call on Mon, Wed, Fri at 20:30.</b> Camera on, English only, 25 to 45 minutes.</span></li>
+      <li><span><b>Record your first 2 minutes in week 1.</b> You will hear the difference in week 4.</span></li>
+    </ol></div></div>
+
+  <div class="sec"><div class="eyebrow">A normal week</div>
+    <div class="card" style="margin-top:10px"><div class="week" id="week"></div>
+      <p class="small muted" style="margin:0">📚 self-study, any time · 🎥 group call at 20:30, 25 to 45 minutes · 😴 free day</p></div></div>
+
+  <div class="sec"><div class="card rule"><div class="eyebrow" style="color:var(--bad)">The two hard rules</div>
+      <div class="grid g2" style="margin-top:6px">
+        <div class="hr2"><div class="big">2 ✗</div><div><b>Miss self-study proof 2 times in one week → out.</b><br><span class="muted small">A study week is Monday to Saturday.</span></div></div>
+        <div class="hr2"><div class="big">3 ✗</div><div><b>Miss 3 calls in a row, or 5 calls in one month → out.</b><br><span class="muted small">Calls are on Monday, Wednesday and Friday.</span></div></div>
+      </div>
+      <p class="small muted" style="margin:8px 0 12px">We made these rules together, to protect each other’s time. Each member has one free pass a month. The rules are never about your English.</p>
+      <button class="btn" data-go="rules">Read all rules →</button>
+    </div></div>
+
+  <div class="sec"><div class="eyebrow">The team</div>
+    <div class="people" id="people" style="margin-top:10px"></div>
+    <p class="small muted" style="margin:12px 0 0">🤝 No leader here. Everyone is equal. We vote on every decision, and the majority decides.</p></div>
+
+  <div class="sec"><div class="eyebrow">Where things are</div>
+    <div class="grid g3" style="margin-top:10px">
+      <a class="card linkcard" href="https://meet.google.com/zmm-sjav-ymn" target="_blank" rel="noopener"><b>🎥 Google Meet ↗</b><br><span class="muted small">Our calls. Mon, Wed, Fri at 20:30.</span></a>
+      <a class="card linkcard" href="https://www.facebook.com/messages/t/2386023051801991" target="_blank" rel="noopener"><b>💬 Messenger group ↗</b><br><span class="muted small">Daily proof and reminders.</span></a>
+      <a class="card linkcard" href="https://drive.google.com/drive/folders/1qIcUvmHKCggasJXWiVFHWQK2QRm6Toq4" target="_blank" rel="noopener"><b>📁 Team folder ↗</b><br><span class="muted small">Everything in one place: recordings and shared docs.</span></a>
+      <a class="card linkcard" href="https://docs.google.com/spreadsheets/d/1m2K44LP9znJEe71s1Sk6p7SA10TnySc4-f8LRXiS2lc/edit" target="_blank" rel="noopener"><b>🪪 Member info ↗</b><br><span class="muted small">Fill in your row on your first day.</span></a>
+      <a class="card linkcard" href="https://docs.google.com/document/d/1i69h1RKIfdiwwg6uNYhnz_85M_-nicNom3f3tLvQHzc/edit" target="_blank" rel="noopener"><b>📝 New phrases ↗</b><br><span class="muted small">Good phrases from every call.</span></a>
+      <a class="card linkcard" href="https://docs.google.com/document/d/1juyHIOWt5lp-s4Xa0IM-_Ubt8HZAn_RK_7SooDWZ2JE/edit" target="_blank" rel="noopener"><b>🛠️ Mistakes of the call ↗</b><br><span class="muted small">Common mistakes, with the correct form.</span></a>
+      <a class="card linkcard" href="https://drive.google.com/drive/folders/1mrSr8EvUUbIFsEbxnOk-sfVvzzrKLBYJ" target="_blank" rel="noopener"><b>🎙️ Recordings ↗</b><br><span class="muted small">Our monthly 2-minute recordings.</span></a>
+    </div></div>
+
+  <div class="sec"><div class="eyebrow">Words we use</div>
+    <div class="card" style="margin-top:10px"><dl class="gloss">
+      <div><dt>Proof</dt> <dd>· the photo and the line you post after self-study.</dd></div>
+      <div><dt>Host</dt> <dd>· the member who leads the call. It changes every call.</dd></div>
+      <div><dt>Hat</dt> <dd>· a small job during one call. There are three hats.</dd></div>
+      <div><dt>Pass rule</dt> <dd>· after your answer, you ask another member a question.</dd></div>
+      <div><dt>Free pass</dt> <dd>· one miss per month that does not count.</dd></div>
+      <div><dt>Out</dt> <dd>· you leave the group.</dd></div>
+    </dl></div></div>
+</section>
+
+<!-- ============ SELF-STUDY ============ -->
+<section class="page" id="p-study">
+  <div class="eyebrow">Daily self-study</div><h2>Small, daily, and yours</h2>
+  <p class="lead">Self-study has one purpose: to make English a daily habit. You do not need to follow the call topic. Study what you like, at your level. Ten minutes on a busy day is a good day. We study Monday to Saturday. Sunday is free.</p>
+
+  <div class="grid g3">
+    <div class="card"><div class="eyebrow">Habit tip 1</div><h3 style="margin-top:6px">Any time that fits your day</h3><p class="muted" style="margin-top:8px">There is no fixed study time. Morning, lunch break, or late evening are all fine. You only need to post your proof on the same day.</p></div>
+    <div class="card"><div class="eyebrow">Habit tip 2</div><h3 style="margin-top:6px">Minimum 10 minutes</h3><p class="muted" style="margin-top:8px">Do more when you have energy. Do the minimum when you do not. Never do zero.</p></div>
+    <div class="card"><div class="eyebrow">Habit tip 3</div><h3 style="margin-top:6px">Post proof, then you are done</h3><p class="muted" style="margin-top:8px">Posting takes one minute. Your post also reminds a teammate to study, so react to each other’s posts. 🔥</p></div>
+  </div>
+
+  <div class="sec"><div class="eyebrow">What to study</div><h2>Four methods that work. Pick one or mix them.</h2>
+    <div style="margin-top:12px" id="methods"></div>
+    <p class="muted small" style="margin-top:10px">Other activities also count: a lesson in an app, reading an article, watching a video with English subtitles and writing down five phrases.</p>
+  </div>
+
+  <div class="grid g2 sec">
+    <div class="card"><div class="eyebrow">What counts as proof</div><h3 style="margin:6px 0 8px">One photo + one line</h3>
+      <ul class="tight"><li><b>One photo or screenshot</b> of what you studied today.</li><li><b>One line in English</b> that starts with “Today I learned…”.</li></ul>
+      <div class="say en" style="margin-top:12px">Today I learned the phrase “run out of time”. We ran out of time in the meeting.</div>
+      <p class="small" style="margin:12px 0 0"><b>Good photos:</b> your dictation notes, a result screen from an app, a page of your notebook, or the video you shadowed.</p>
+      <p class="muted small" style="margin-top:10px">Post it in <a class="lk" href="https://www.facebook.com/messages/t/2386023051801991" target="_blank" rel="noopener">our Messenger group ↗</a> <b>on the same day</b>. On call days, post it before 20:30, because you will share it in the first part of the call.</p>
+    </div>
+    <div class="card"><div class="eyebrow">Where to find material</div>
+      <div class="scroll" style="margin-top:10px;box-shadow:none"><table>
+        <tr><th>Level</th><th>Source</th><th>Why</th></tr>
+        <tr><td><span class="chip">All levels</span></td><td><a class="lk" href="https://senglish.net" target="_blank" rel="noopener">S English</a> (website and app)</td><td>Dictation, shadowing and vocabulary flashcards with real YouTube videos. Lessons are marked by level.</td></tr>
+        <tr><td><span class="chip">All levels</span></td><td><b>HelloTalk</b> (app)</td><td>Chat and voice rooms with real people. Good for extra speaking practice.</td></tr>
+        <tr><td><span class="chip">A2</span></td><td>VOA Learning English</td><td>Slow speed, with transcript</td></tr>
+        <tr><td><span class="chip">A2–B1</span></td><td>dailydictation.com</td><td>Sentence by sentence, checks your typing</td></tr>
+        <tr><td><span class="chip">B1</span></td><td>BBC 6 Minute English</td><td>Short, with vocabulary and transcript</td></tr>
+        <tr><td><span class="chip">B1+</span></td><td>TED-Ed, short TED Talks</td><td>Natural speed, good topics to discuss</td></tr>
+      </table></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ THE CALL ============ -->
+<section class="page" id="p-call">
+  <div class="eyebrow">Group call · Mon, Wed, Fri · 20:30 · Google Meet</div><h2>Up to 45 minutes of real conversation</h2>
+  <div class="card board" style="margin-top:12px">
+    <div class="brow"><h3>Who is here today? <span class="muted small" style="font-weight:500">Tap a name if someone is absent.</span></h3>
+      <label class="small muted" style="font-weight:700">Last Host <select id="yHost" aria-label="Host in the last call"></select></label></div>
+    <div class="row" id="here" style="margin-top:10px"></div>
+    <p class="small muted" id="hatNote" style="margin:8px 0 0"></p>
+    <div class="brow" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)"><h3>How long is the call?</h3>
+      <div class="lens" id="lens"><span data-n="3"><small>3 people</small>25 min</span><span data-n="4"><small>4 people</small>30 min</span><span data-n="5"><small>5 people</small>35 min</span><span data-n="6"><small>6 people</small>40 min</span><span data-n="7"><small>7 people</small>45 min</span></div></div>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card">
+      <div class="brow"><h3>The call</h3>
+        <div class="row"><span class="cclock" id="cClock">0:00</span><button class="btn pri" id="cStart">Start call</button><button class="btn" id="cReset">Reset</button></div></div>
+      <div id="agenda" style="margin-top:10px"></div>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column">
+      <div class="brow"><h3>Speaker timer</h3><div class="seg" id="tPreset"></div></div>
+      <div class="timer" id="timer" style="margin-top:12px;flex:1;display:flex;flex-direction:column;justify-content:center"><div class="clock" id="clock">0:00</div><div class="small" id="tHint" style="margin-top:6px"></div></div>
+      <div class="row" style="margin-top:12px;justify-content:center">
+        <button class="btn pri" id="tStart">Start</button><button class="btn" id="tReset">Reset</button></div>
+    </div>
+  </div>
+  <p class="small muted" style="margin:10px 0 0"><b>The Balance Keeper shares this screen for the whole call</b> and runs both clocks. First choose the last Host and mark who is absent. The hats follow our fixed order: the next person after the last Host is today’s Host, then the Balance Keeper, then the Language Guard.</p>
+
+  <div class="chips" style="margin:26px 0 0"><a href="https://meet.google.com/zmm-sjav-ymn" target="_blank" rel="noopener">🎥 Google Meet ↗</a><span>📷 Camera on</span><span>🇬🇧 English only</span><span>👥 At least 3 people</span><span>🔁 Pass the question</span><span>🧠 We save what we learn</span></div>
+
+  <div class="sec"><div class="eyebrow">Topic ideas for the Host</div><h2>What do we talk about?</h2>
+    <p class="lead" style="margin-bottom:12px">Pick a week to see its Roadmap theme, with one question set for each call. Or press Surprise topic for a topic outside the Roadmap. The Host is free to choose.</p>
+    <div class="card">
+      <div class="row spread"><div class="row"><span class="small muted" style="font-weight:700">Week</span><div class="seg" id="lvl"></div></div><button class="btn pri" id="surprise">🎲 Surprise topic</button></div>
+      <div id="topic" style="margin-top:16px"></div>
+    </div></div>
+
+  <div class="sec"><div class="eyebrow">Two things to know</div><h2>How the Conversation works, and the timing colors</h2>
+    <div class="grid g2" style="margin-top:12px">
+      <div class="card"><h3>The pass rule, then the open talk</h3>
+        <p style="margin-top:8px">The Host asks each question only once. After that, the speakers pass it to each other. When you finish your answer, <b>say a name and ask that person a question</b>.</p>
+        <div class="say"><b>Host:</b> <span class="en">What do you usually do on weekends? Eric, you start.</span></div>
+        <div class="say"><b>Eric:</b> <span class="en">I usually play football with my friends. … What about you, May? Do you go out on weekends?</span></div>
+        <div class="say"><b>May:</b> <span class="en">Not often. I like to stay home and cook. … Tony, can you cook?</span></div>
+        <ul class="tight"><li>Pass to someone who has not answered yet.</li><li>You can repeat the same question or ask a new one on the topic.</li><li>When everyone has answered, the <b>open talk</b> starts: react, agree, disagree, ask more. No order, short turns.</li><li>In the open talk, two or three people often talk the most. So the Balance Keeper invites the quietest person: <span class="en">“Henry, we haven’t heard from you yet. What do you think?”</span></li><li>After a few minutes, the Host asks the next question.</li></ul>
+        <div class="say" style="margin-top:10px"><b>One question =</b> 🔁 answer round, about 1 minute each → 💬 open talk, about 4 minutes. A full team has time for 2 questions.</div>
+        <p class="muted small" style="margin-top:10px">Why: nobody waits to be invited, everyone must listen, and everyone practices asking questions.</p></div>
+      <div class="card"><h3>The timing colors</h3>
+        <p style="margin-top:8px">The colors tell the speaker how much time is left, without anyone interrupting. The Balance Keeper <b>shares the Call board</b> and runs the speaker timer, so everyone sees the color.</p>
+        <div class="scroll" style="box-shadow:none"><table>
+          <tr><th>Color</th><th>Meaning</th><th>For a 90-second answer</th></tr>
+          <tr><td>🟢 Green</td><td>You have said enough. You can stop or continue.</td><td>at 1:00</td></tr>
+          <tr><td>🟡 Yellow</td><td>Time is up. Finish your sentence.</td><td>at 1:30</td></tr>
+          <tr><td>🔴 Red</td><td>Stop now and pass the question.</td><td>at 1:45</td></tr>
+        </table></div>
+        <p class="muted small" style="margin-top:10px">Before green, keep talking: the answer is still too short. This is how Toastmasters trains people to speak long enough, but not too long.</p></div>
+    </div>
+  </div>
+
+  <div class="sec"><div class="eyebrow">Roles</div><h2>Three hats. Everyone else speaks.</h2>
+    <p class="lead" style="margin-bottom:12px">A “hat” is a small job for one call. Only three people wear a hat in each call. In a conversation, people who take notes cannot talk freely, so we keep the hats few.</p>
+    <div id="roleDocs"></div>
+    <p class="small" style="margin:14px 0 0">🧠 After every call, our shared notes grow: <a class="lk" href="https://docs.google.com/document/d/1i69h1RKIfdiwwg6uNYhnz_85M_-nicNom3f3tLvQHzc/edit" target="_blank" rel="noopener">New phrases ↗</a> and <a class="lk" href="https://docs.google.com/document/d/1juyHIOWt5lp-s4Xa0IM-_Ubt8HZAn_RK_7SooDWZ2JE/edit" target="_blank" rel="noopener">Mistakes of the call ↗</a>. Read them before the next call.</p></div>
+
+  <div class="sec"><details><summary>Where does this format come from? About Toastmasters</summary><div class="body">
+      <p>Toastmasters International is a non-profit organization, started in 1924. Its clubs help people practice public speaking. Every part of a meeting is timed, and every member has a role. It is a speaking club, not an English class, so we keep its best ideas and change the rest.</p>
+      <div class="scroll" style="box-shadow:none"><table>
+        <tr><th>We keep</th><th>We change</th></tr>
+        <tr><td>Fixed agenda, same every call</td><td>25 to 45 minutes, not 60 to 90</td></tr>
+        <tr><td>Timing with green, yellow, red</td><td>Conversation, not prepared speeches</td></tr>
+        <tr><td>Roles that rotate</td><td>3 light roles, not 8</td></tr>
+        <tr><td>Feedback every meeting</td><td>One group report, no personal evaluation</td></tr>
+      </table></div></div></details></div>
+
+  <div class="sec"><div class="eyebrow">Useful phrases</div><h2>Keep the conversation going</h2>
+    <div class="grid g2" id="phrases" style="margin-top:12px"></div></div>
+</section>
+
+<!-- ============ RULES ============ -->
+<section class="page" id="p-rules">
+  <div class="eyebrow">Group rules</div><h2>Few rules, no hidden exceptions</h2>
+  <p class="lead">We made these rules together, to protect each other’s time and energy. They are strict about showing up. They are never strict about your English.</p>
+  <div class="grid g2">
+    <div class="card rule"><div class="big">2 ✗</div><h3 style="margin-top:8px">Miss self-study proof 2 times in one week → out</h3>
+      <p class="muted" style="margin-top:8px">Proof = one photo or screenshot + one line “Today I learned…”, posted in our Messenger group on the same day.</p></div>
+    <div class="card rule"><div class="big">3 ✗</div><h3 style="margin-top:8px">Miss 3 calls in a row, or 5 calls in one month → out</h3>
+      <p class="muted" style="margin-top:8px">Joining = you arrive in the first 5 minutes, your camera is on, and you stay until the end.</p></div>
+  </div>
+
+  <div class="grid g2 sec">
+    <div class="card"><div class="eyebrow">How we count</div>
+      <ul class="tight"><li>Self-study proof is counted per week, <b>Monday to Saturday</b>. On Monday the counter goes back to zero.</li><li>First missed proof in a week: a warning. Second: out.</li><li>Missed calls are counted in two ways: <b>in a row</b> (also across weeks) and <b>per calendar month</b>.</li><li>When you join a call, the “in a row” counter goes back to zero. The month counter goes back to zero on the 1st.</li><li>Warning at 2 in a row or 4 in a month. Out at 3 in a row or 5 in a month.</li><li>The two rules count separately.</li><li>The two hard rules apply automatically. Out means you leave the group from the next day.</li><li>The Host confirms attendance and proof in the Messenger group after each call.</li></ul></div>
+    <div class="card"><div class="eyebrow">Try it · this is only a demo, nothing is saved</div>
+      <p class="small muted" style="margin-top:6px">Tap a day to mark it as missed.</p>
+      <div class="simrow"><b>Proof this week</b><div class="days" data-k="s"></div></div>
+      <div class="simrow"><b>Calls this month</b><div class="days" data-k="c"></div></div>
+      <div class="verdict ok" id="verdict"></div></div>
+  </div>
+
+  <div class="card sec"><div class="eyebrow">Group decisions</div>
+    <div class="say" style="margin-top:10px"><b>How we decide.</b> This group has no leader, and every member is equal. Any member can propose a change. We vote, and the majority decides.</div>
+    <div class="idea"><b>The call needs at least 3 people</b><br><span class="muted small">With 3 people the call is 25 minutes. Each extra person adds 5 minutes, up to 45 minutes for all 7. With fewer than 3, there is no call, and the members who came do not get a miss.</span></div>
+    <div class="idea"><b>Camera on during the call</b><br><span class="muted small">Everyone keeps the camera on for the whole call on Google Meet.</span></div>
+    <div class="idea"><b>One free pass per month</b><br><span class="muted small">Tell the group 12 hours before, and send a 3-minute voice message within 24 hours. Then one missed call or one missed proof does not count. One pass per member, per month.</span></div>
+    <div class="idea"><b>English only until the Close</b><br><span class="muted small">The Close, the last 5 minutes, can be in Vietnamese. When you do not know a word, ask “How do you say ___ in English?”. The Language Guard notes each switch to Vietnamese.</span></div>
+    <div class="idea"><b>Record once a month</b><br><span class="muted small">Every member records 2 minutes of speaking on a topic they choose. <a href="#rec" data-go="rec" style="color:var(--accent);font-weight:700">See the Recording page →</a></span></div>
+    <div class="idea"><b>A guest every month</b> <span class="chip">Optional</span><br><span class="muted small">When we can, we invite one person with stronger English to listen and give feedback.</span></div>
+  </div>
+</section>
+
+<!-- ============ RECORDING ============ -->
+<section class="page" id="p-rec">
+  <div class="eyebrow">Monthly recording</div><h2>Hear your own progress</h2>
+  <p class="lead">Day by day, you cannot hear yourself improve. A short recording every four weeks makes the change easy to hear. It is not a test, and nobody gives a grade.</p>
+
+  <div class="grid g2">
+    <div class="card"><div class="eyebrow">How it works</div>
+      <ol class="tight" style="padding-left:20px">
+        <li>In week 1, then every 4 weeks, each member <b>chooses their own topic</b>. Pick something you can talk about easily.</li>
+        <li>Record yourself for <b>2 minutes</b>. No script, no notes, one take.</li>
+        <li>Save it in <a class="lk" href="https://drive.google.com/drive/folders/1mrSr8EvUUbIFsEbxnOk-sfVvzzrKLBYJ" target="_blank" rel="noopener">our Drive folder ↗</a>. File name: <span class="en">Name – Week 4</span>.</li>
+        <li>Listen to your recording from 4 weeks before.</li>
+        <li>In the next call, share three lines: one thing that is better, one thing that is the same, one thing to work on.</li>
+        <li>Listen to one teammate’s recording and tell them one thing you liked. 👏</li>
+      </ol></div>
+    <div class="card"><div class="eyebrow">When</div>
+      <div class="ag"><div class="t">Week 1</div><div><b>Starting point</b><br><span class="muted small">Your first recording. Keep it, even if you do not like it.</span></div></div>
+      <div class="ag"><div class="t">Week 4</div><div><b>First comparison</b></div></div>
+      <div class="ag"><div class="t">Week 8</div><div><b>Second comparison</b></div></div>
+      <div class="ag"><div class="t">Week 12</div><div><b>End of the first cycle</b><br><span class="muted small">Compare with week 1.</span></div></div></div>
+  </div>
+
+  <div class="grid g2 sec">
+    <div class="card"><div class="eyebrow">What to look at</div>
+      <div class="scroll" style="box-shadow:none;margin-top:10px"><table>
+        <tr><th>What</th><th>How to measure</th><th>Direction</th></tr>
+        <tr><td>Speed</td><td>Words ÷ minutes</td><td>110–130 words per minute</td></tr>
+        <tr><td>Filler words</td><td>Count um, uh, like</td><td>Fewer than 3 per minute</td></tr>
+        <tr><td>Flow</td><td>Longest part with no pause over 3 seconds</td><td>More than 30 seconds</td></tr>
+        <tr><td>Clarity</td><td>Use voice typing on your recording. Count the wrong words.</td><td>Fewer each time</td></tr>
+      </table></div>
+      <p class="muted small" style="margin-top:10px">Compare only with your own earlier recording, never with another member.</p></div>
+    <div class="card"><div class="eyebrow">Speed calculator</div>
+      <p class="small muted" style="margin-top:6px">Paste the text of your recording, or type the number of words.</p>
+      <textarea id="wText" rows="4" placeholder="Paste your transcript here" style="width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;resize:vertical"></textarea>
+      <div class="row" style="margin-top:10px">
+        <label class="small" style="font-weight:700">Words <input id="wN" type="number" min="0" style="width:90px;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 8px"></label>
+        <label class="small" style="font-weight:700">Seconds <input id="wS" type="number" min="1" value="120" style="width:90px;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 8px"></label>
+      </div>
+      <div class="verdict ok" id="wOut" style="background:var(--surface2);color:var(--ink)">Enter your words and seconds.</div></div>
+  </div>
+</section>
+
+<!-- ============ ROADMAP ============ -->
+<section class="page" id="p-road">
+  <div class="eyebrow">Roadmap</div><h2>The first 12 weeks</h2>
+  <p class="lead">A common estimate is about 200 hours of focused study to move from B1 to B2. With our plan of about four hours a week, that is about one year. Starting from A2 takes longer. These 12 weeks are the first cycle. After that we measure, then repeat with harder topics.</p>
+  <div class="say" style="margin-bottom:16px"><b>These are the call topics.</b> Each week has one theme. The Host of the day picks the questions: from that theme, or from a surprise topic outside the Roadmap. For ready-made question sets, see “Topic ideas for the Host” on <a href="#call" data-go="call" style="color:var(--accent);font-weight:700">The call</a> page. Self-study does not need to follow the theme.</div>
+  <div class="grid g3" id="phases"></div>
+
+  <div class="grid g2 sec">
+    <div class="card"><div class="eyebrow">How we measure progress</div>
+      <p style="margin-top:8px">In week 1, 4, 8 and 12, each member records 2 minutes of speaking on a topic they choose. Then you compare it with your earlier recording.</p>
+      <div class="tl"><span>Week 1<small>start</small></span><i></i><span>Week 4</span><i></i><span>Week 8</span><i></i><span>Week 12<small>compare</small></span></div>
+      <p class="muted small">After week 12, we vote on what to keep and what to change for the next cycle.</p>
+      <button class="btn" data-go="rec">How the recording works →</button></div>
+    <div class="card"><div class="eyebrow">What B2 means in real life</div>
+      <ul class="tight" style="margin-top:8px"><li>You can talk for 3 to 4 minutes about a familiar topic without notes.</li><li>You can give an opinion with a reason and an example.</li><li>You can follow a meeting at normal speed and ask when something is unclear.</li><li>You still make mistakes, but people understand you the first time.</li></ul>
+      <p class="muted small" style="margin-top:10px">Our goal is clear and confident English. It is not to sound like a native speaker.</p></div>
+  </div>
+</section>
+</main>
+<footer>Speak first, Perfect later · group guide · updated November 2026</footer>
+
+<script>
+(()=>{
+/* ====== EDIT HERE ====== */
+const MEMBERS=['Eric','May','Tony','Selina','Daisy','Henry','Rain'];
+/* ======================= */
+
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+
+const HATS=[
+ {n:'🎤 Host',sub:'Leads the call',c:'#0e6b5a',
+  does:['Chooses an everyday topic and brings 2 or 3 questions.','Opens the call and leads each part. The Balance Keeper keeps the time.','After the call, confirms attendance and proof in the Messenger group and names the next Host.'],
+  say:['Welcome, everyone. Let’s start with the share round.','Today’s topic is ___. The first question is: ___?','Thank you. Time for the language report.','Thanks, everyone. The next Host is ___.']},
+ {n:'⚖️ Balance Keeper',sub:'Timer + makes sure everyone talks',c:'#1565c0',
+  does:['Shares the Call board screen for the whole call: marks who is here, starts the call clock, and runs the speaker timer.','In the Conversation, invites anyone who was skipped. In the open talk, invites the quietest person.','Stops long answers in a kind way.'],
+  say:['___, we haven’t heard from you yet. What do you think?','That’s time. Please finish your sentence and pass the question.','Let’s give ___ a chance to answer first.']},
+ {n:'🛡️ Language Guard',sub:'Mistakes and good phrases',c:'#b3261e',
+  does:['Writes down mistakes that many people make. No names.','Writes down 3 good phrases, with the name of the speaker.','Gives a 5-minute report, then adds the mistakes to our Mistakes doc and the phrases to our New phrases doc.'],
+  say:['Tonight we often said “___”. A better way is “___”.','Please watch the past tense: “I go yesterday” → “I went yesterday”.','Good phrase tonight from ___: “___”.']},
+ {n:'💬 Speakers',sub:'Everyone, including the three hats',c:'#b86e00',
+  does:['Share what you studied today in one minute.','Answer questions for up to 90 seconds. Short and clear is fine.','Use the pass rule: finish, say a name, ask a question.'],
+  say:['Today I learned ___. For example, ___.','I think ___, because ___.','What about you, ___? Do you agree?']}
+];
+const AGENDA=[
+ ['','','Share round','All','One minute each: your study + one new phrase.','🗣️',12],
+ ['','','Conversation','Host','Each question: answer round, then open talk.','💬',23],
+ ['','','Language report','Language Guard','3 mistakes + 3 good phrases → shared docs.','📝',5],
+ ['','','Close','Host','Attendance, proof, next Host. Vietnamese OK.','👋',5]
+];
+const METHODS=[
+ ['🎧 Dictation','Trains your ear to catch every word',['Choose audio of 1 to 2 minutes. You should understand about 70%.','Listen to one sentence, pause, and write it. Maximum 3 times per sentence.','Compare with the transcript. Circle the words you missed.']],
+ ['🗣️ Shadowing','Trains your mouth to follow natural rhythm',['Play the audio and speak along with it, reading the transcript. Do this 2 times.','Hide the transcript. Speak along 2 more times.','Copy the pauses, the final sounds (s, t, d, k), and the stressed words.']],
+ ['🎙️ Speaking alone','Turns input into your own words',['Record yourself for 60 to 90 seconds. Summarize what you heard and add your opinion.','Use at least 2 new phrases.','Listen once. Write one thing to fix tomorrow.']],
+ ['🧩 Vocabulary','Gives you the words to say what you mean',['Take 5 new words or phrases from what you heard or read today. Do not use random word lists.','Write one sentence about your own life with each one.','Review the words from yesterday and from last week. Flashcards help.','Use one of them in the next call. Good ones go into our New phrases doc.']]
+];
+const WEEKS=[
+ ['Me and my day',[
+  ['My morning',['What time do you get up, and what do you do first?','Tell us about your morning today.','Are you a morning person or a night person? Why?']],
+  ['My work day',['What do you do on a normal work day?','Tell us about a busy day last week.','What is the best part of your day? Why?']],
+  ['My evening',['What do you do after work?','Tell us what you did last night.','Is it better to plan your evening or to keep it free?']]]],
+ ['Food and places',[
+  ['Everyday food',['What did you eat today?','Tell us about a meal you remember well.','Is it better to cook at home or to eat out? Why?']],
+  ['My neighborhood',['Where do you live? Describe your area.','Tell us about a place near your home that you like.','What is one thing you would change about your city?']],
+  ['Cafés and restaurants',['What is your favorite place to eat or drink?','Tell us about the last time you tried a new place.','What makes a restaurant good: food, price, or service?']]]],
+ ['People around me',[
+  ['Family',['Who is in your family?','Tell us a short story about someone in your family.','What is the most important thing parents can teach children?']],
+  ['Friends',['Who do you talk to most every day?','Tell us how you met a good friend.','Is it better to have many friends or a few close friends?']],
+  ['Coworkers',['Who do you work with every day?','Tell us about a coworker who helped you.','What makes a good team member?']]]],
+ ['Free time and hobbies',[
+  ['Weekends',['What do you usually do on weekends?','Tell us about last weekend.','Do people today have enough free time? Why or why not?']],
+  ['Hobbies',['What is your hobby?','Tell us how you started it.','Should a hobby be useful, or only fun?']],
+  ['Movies, music, books',['What do you like to watch, listen to, or read?','Tell us about a movie or book you enjoyed.','Is it better to watch a movie at home or at the cinema?']]]],
+ ['Trips and past experiences',[
+  ['Travel',['Where did you go on your last trip?','Tell us about a trip that went wrong.','Do you like to plan a trip or to decide on the way? Why?']],
+  ['Childhood',['Where did you grow up?','Tell us about a happy memory from school.','Was life easier for children in the past?']],
+  ['First times',['What new thing did you try this year?','Tell us about your first day at a job or school.','Why are first times so hard to forget?']]]],
+ ['My job and my team',[
+  ['What I do',['What is your job? Explain it in simple words.','Tell us about your first week at your job.','What makes a job a good job?']],
+  ['My team',['How many people are on your team?','Tell us about a time your team did something well.','Is it better to work alone or in a team?']],
+  ['Meetings',['How many meetings do you have each week?','Tell us about a meeting that was useful, or useless.','How can we make meetings shorter and better?']]]],
+ ['Problems and solutions',[
+  ['Small problems',['What small problem did you have this week?','Tell us how you fixed it.','Is it better to fix a problem fast or to fix it well?']],
+  ['Problems at work',['What kind of problems do you see at work?','Tell us about a problem at work and what you did.','Is it better to solve a problem alone or to ask for help early?']],
+  ['Mistakes',['What is a small mistake you made recently?','Tell us about a mistake that taught you something.','Should teams talk openly about mistakes? Why?']]]],
+ ['Learning and habits',[
+  ['Learning',['What are you learning now, apart from English?','Tell us about a teacher or mentor who helped you.','What is the best way to learn a new skill as an adult?']],
+  ['Learning English',['When do you use English?','Tell us about a time English helped you, or a time it was hard.','What is harder: listening or speaking? Why?']],
+  ['Habits',['What is one good habit you have?','Tell us about a habit you changed.','Why is it so hard to keep a good habit?']]]],
+ ['Technology in daily life',[
+  ['Phones and apps',['Which app do you use most?','Tell us about a time your phone saved you or failed you.','Do we use our phones too much?']],
+  ['AI tools',['Do you use AI tools? For what?','Tell us about a time an AI tool helped you or gave a wrong answer.','Will AI make our jobs easier or harder?']],
+  ['Life online',['What do you do online every day?','Tell us about something useful you found online.','Has technology made our lives easier or busier?']]]],
+ ['Money and choices',[
+  ['Spending',['What did you last buy for yourself?','Tell us about something you bought and regret.','Is it better to spend money on things or on experiences?']],
+  ['Saving',['Do you save money every month? How?','Tell us about something you saved money for.','Should children learn about money at school?']],
+  ['Big choices',['What is a choice you must make soon?','Tell us about a big decision you made.','When you decide, do you follow your head or your heart?']]]],
+ ['Agree or disagree',[
+  ['Work',['Do you work at home, at the office, or both?','Tell us about your best working day.','Agree or disagree: a four-day work week is better for everyone.']],
+  ['Education',['What was your favorite subject at school?','Tell us about something useful that school did not teach you.','Agree or disagree: you need a university degree to get a good job.']],
+  ['Daily life',['Do you live in a city or in the countryside?','Tell us about a time you changed your mind.','Agree or disagree: life in a big city is better than life in a small town.']]]],
+ ['The future and our plans',[
+  ['Next steps',['What is your plan for next month?','Tell us about a goal you reached.','Is it better to have a clear plan or to stay flexible?']],
+  ['My future work',['What do you want to do in five years?','Tell us about a person whose career you admire.','What will your job look like in ten years?']],
+  ['Our group',['What was your favorite call in these 12 weeks?','Tell us about a moment when you felt your English was better.','What should our group change in the next cycle?']]]]
+];
+const EXTRA=[
+ ['Weather and seasons',['What is the weather like today?','Tell us about a day when the weather changed your plans.','Do you prefer hot weather or cold weather? Why?']],
+ ['Pets and animals',['Do you have a pet, or do you want one?','Tell us about an animal you remember.','Are pets good for people who live in a city?']],
+ ['Sports and exercise',['Do you play or watch any sport?','Tell us about a game or match you remember.','Is it better to exercise alone or with other people?']],
+ ['Shopping',['Do you like shopping? Online or in a store?','Tell us about the best thing you bought this year.','Do people buy too many things they do not need?']],
+ ['Getting around',['How do you go to work?','Tell us about a bad day in traffic.','Should cities have fewer motorbikes and cars?']],
+ ['Holidays and Tet',['What is your favorite holiday?','Tell us about your last Tet.','Are holidays more fun for children or for adults?']],
+ ['Health and sleep',['How many hours do you sleep?','Tell us about a time you were sick and what you did.','What is more important for health: food, sleep, or exercise?']],
+ ['Home',['Describe your home in a few sentences.','Tell us about a time you moved to a new place.','Is it better to rent a home or to buy one?']],
+ ['Gifts',['What is the best gift you have received?','Tell us about a gift you gave to someone.','Is it better to give money or a real gift?']],
+ ['Clothes and style',['What do you usually wear to work?','Tell us about clothes you loved when you were younger.','Do clothes change how people see us?']],
+ ['Coffee and tea',['Coffee or tea? How do you drink it?','Tell us about your favorite café and why you go there.','Why are cafés so popular in Vietnam?']],
+ ['What if',['If you had a free day tomorrow, what would you do?','Tell us about a time you got a nice surprise.','If you could change one thing about the world, what would it be?']],
+ ['Nature and environment',['Do you like the sea or the mountains?','Tell us about a beautiful place you visited.','What can one person do for the environment?']],
+ ['News and stories',['Where do you get your news?','Tell us about a piece of news you heard this week.','Is it better to follow the news every day or to take a break?']],
+ ['Languages and cultures',['Which languages can you speak a little?','Tell us about a time you talked to a foreigner.','What can we learn from other cultures?']]
+];
+const PHRASES=[
+ ['Pass the question',['What about you, ___?','___, do you agree with that?','Has anyone had a different experience?']],
+ ['Ask again',['Sorry, could you say that again?','What does “___” mean?','Do you mean ___?']],
+ ['Buy time',['Let me think for a second.','That’s a good question.','How can I say this… ']],
+ ['Agree and disagree',['I agree, and I’d like to add one thing.','I see your point, but I think ___.','I’m not sure about that, because ___.']],
+ ['When you do not know a word',['How do you say ___ in English?','It’s a thing you use to ___.','It’s similar to ___, but ___.']],
+ ['Give an opinion',['In my opinion, ___.','I think ___, because ___.','For example, ___.']]
+];
+const PHASES=[
+ {t:'Phase 1 · Everyday life',s:'Short, clear sentences. Ask simple questions back.',c:'#0e6b5a'},
+ {t:'Phase 2 · Stories and work',s:'Tell what happened, in order. Explain a problem.',c:'#b86e00'},
+ {t:'Phase 3 · Opinions',s:'Give an opinion with a reason and an example. Disagree politely.',c:'#6a4fc4'}
+];
+
+/* ---------- tabs & theme ---------- */
+const TABS=[['home','Overview'],['study','Self-study'],['call','The call'],['rec','Recording'],['rules','Rules'],['road','Roadmap']];
+$('#tabs').innerHTML=TABS.map(([k,l])=>`<button class="tab" role="tab" data-tab="${k}">${l}</button>`).join('');
+function go(k){if(!TABS.some(t=>t[0]===k))k='home';
+  $$('.page').forEach(p=>p.classList.toggle('on',p.id==='p-'+k));
+  $$('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===k));
+  try{history.replaceState(null,'','#'+k)}catch(e){} window.scrollTo(0,0)}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-go]');if(t){e.preventDefault();go(t.dataset.tab||t.dataset.go)}});
+let theme='';try{theme=localStorage.getItem('sfpl.theme')||''}catch(e){}
+if(theme)document.documentElement.dataset.theme=theme;
+$('#theme').onclick=()=>{const dark=matchMedia('(prefers-color-scheme: dark)').matches;const cur=theme||(dark?'dark':'light');theme=cur==='dark'?'light':'dark';document.documentElement.dataset.theme=theme;try{localStorage.setItem('sfpl.theme',theme)}catch(e){}};
+
+/* ---------- static content ---------- */
+$('#people').innerHTML=MEMBERS.map(n=>`<div class="person"><i>${esc(n.trim()[0]||'?').toUpperCase()}</i>${esc(n)}</div>`).join('');
+$('#methods').innerHTML=METHODS.map((m,i)=>`<details ${i===0?'open':''}><summary><span>${m[0]} <span class="muted small" style="font-weight:500">· ${m[1]}</span></span></summary><div class="body"><ul class="tight" style="margin-top:0">${m[2].map(x=>`<li>${x}</li>`).join('')}</ul></div></details>`).join('');
+$('#roleDocs').innerHTML=HATS.map(r=>`<details><summary><span><span style="color:${r.c}">●</span> ${r.n} <span class="muted small" style="font-weight:500">· ${r.sub}</span></span></summary><div class="body"><ul class="tight" style="margin-top:0">${r.does.map(x=>`<li>${x}</li>`).join('')}</ul><div class="eyebrow" style="margin-top:12px">You can say</div>${r.say.map(x=>`<div class="say en">${x}</div>`).join('')}</div></details>`).join('');
+$('#phrases').innerHTML=PHRASES.map(p=>`<div class="card"><h3>${p[0]}</h3>${p[1].map(x=>`<div class="say en">${x}</div>`).join('')}</div>`).join('');
+$('#phases').innerHTML=PHASES.map((p,i)=>`<div class="card phase" style="--c:${p.c}"><div class="eyebrow" style="color:${p.c}">Weeks ${i*4+1}–${i*4+4}</div><h3 style="margin:4px 0">${p.t}</h3><p class="muted small">${p.s}</p>${WEEKS.slice(i*4,i*4+4).map((w,j)=>`<div class="wk"><b>Week ${i*4+j+1}</b><span>${w[0]}</span></div>`).join('')}</div>`).join('');
+
+/* ---------- timer ---------- */
+const PRESETS=[['Share · 1 min',45,60,75],['Answer · 90 s',60,90,105],['Report · 5 min',240,300,330]];
+let tp=0,tRun=false,tBase=0,tAcc=0,tInt=null;
+const fmt=s=>Math.floor(s/60)+':'+pad(Math.floor(s%60));
+function drawT(){const s=tAcc+(tRun?(Date.now()-tBase)/1000:0),p=PRESETS[tp];
+  $('#clock').textContent=fmt(s);
+  $('#timer').dataset.s=s>=p[3]?'r':s>=p[2]?'y':s>=p[1]?'g':'';
+  $('#tHint').textContent=`Green ${fmt(p[1])} · Yellow ${fmt(p[2])} · Red ${fmt(p[3])}`;
+  $('#tStart').textContent=tRun?'Pause':(tAcc?'Continue':'Start')}
+function presetUI(){$('#tPreset').innerHTML=PRESETS.map((p,i)=>`<button class="${i===tp?'on':''}" data-p="${i}">${p[0]}</button>`).join('')}
+$('#tPreset').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;tp=+b.dataset.p;presetUI();drawT()};
+$('#tStart').onclick=()=>{if(tRun){tAcc+=(Date.now()-tBase)/1000;tRun=false;clearInterval(tInt)}else{tBase=Date.now();tRun=true;tInt=setInterval(drawT,200)}drawT()};
+$('#tReset').onclick=()=>{tRun=false;tAcc=0;clearInterval(tInt);drawT()};
+presetUI();drawT();
+
+/* ---------- questions ---------- */
+let wk=0,lastX=-1;const QTAG=['Warm-up','Story','Opinion'];
+const qHTML=q=>q.map((x,j)=>`<div class="say"><span class="chip">${QTAG[j]}</span> <span class="en">${x}</span></div>`).join('');
+function drawSeg(){$('#lvl').innerHTML=WEEKS.map((w,i)=>`<button class="${i===wk?'on':''}" data-l="${i}" aria-label="Week ${i+1}">${i+1}</button>`).join('')}
+const CALLDAY=['Mon','Wed','Fri'];
+function drawWk(){drawSeg();const w=WEEKS[wk];
+  $('#topic').innerHTML=`<div class="pop"><div class="eyebrow">Roadmap · week ${wk+1}</div><h3 style="font-size:1.3rem;margin:2px 0 12px">${w[0]}</h3><div class="grid g3">`+w[1].map((t,i)=>`<div class="set"><div class="setn"><small>${CALLDAY[i]}</small>${t[0]}</div>${qHTML(t[1])}</div>`).join('')+'</div></div>'}
+$('#lvl').onclick=e=>{const b=e.target.closest('[data-l]');if(b){wk=+b.dataset.l;drawWk()}};
+$('#surprise').onclick=()=>{let i;do{i=Math.floor(Math.random()*EXTRA.length)}while(i===lastX);lastX=i;wk=-1;drawSeg();const t=EXTRA[i];
+  $('#topic').innerHTML=`<div class="pop"><div class="eyebrow">Surprise topic · outside the Roadmap</div><h3 style="font-size:1.3rem;margin:2px 0 12px">${t[0]}</h3><div class="grid g3">`+t[1].map((x,j)=>`<div class="set"><div class="setn"><small>${QTAG[j]}</small></div><div class="en" style="font-size:1.08rem;margin-top:6px">${x}</div></div>`).join('')+'</div></div>'};
+drawWk();
+
+/* ---------- speed calculator ---------- */
+function drawW(){const n=+$('#wN').value,s=+$('#wS').value,o=$('#wOut');
+  if(!n||!s){o.textContent='Enter your words and seconds.';return}
+  const w=Math.round(n/(s/60));
+  o.textContent=w+' words per minute. '+(w<90?'Slow and careful. That is fine at the start.':w<=130?'A clear, comfortable speed.':w<=160?'Fast. Check that your words are still clear.':'Very fast. Try to add pauses.')}
+$('#wText').oninput=e=>{const t=e.target.value.trim();$('#wN').value=t?t.split(/\s+/).length:'';drawW()};
+$('#wN').oninput=drawW;$('#wS').oninput=drawW;
+
+/* ---------- call board ---------- */
+const partsFor=n=>{const tot=10+5*n,sh=Math.ceil(1.7*n);return [sh,tot-10-sh,5,5]};
+let bN=MEMBERS.length,cRun=false,cBase=0,cAcc=0,cInt=null;
+const cSec=()=>cAcc+(cRun?(Date.now()-cBase)/1000:0);
+function drawBoard(n){if(n!=null)bN=n;
+  const ok=bN>=3,P=ok?partsFor(bN):AGENDA.map(a=>a[6]),tot=P.reduce((a,b)=>a+b,0),el=cSec(),live=cRun||cAcc>0;
+  $('#cClock').innerHTML=fmt(el)+(ok?` <span>/ ${tot}:00</span>`:'');
+  $('#cStart').textContent=cRun?'Pause':(cAcc?'Continue':'Start call');$('#cStart').disabled=!ok;
+  let acc=0;
+  $('#agenda').innerHTML=ok?AGENDA.map((a,i)=>{const st=acc*60,en=(acc+P[i])*60;acc+=P[i];
+    const on=live&&el>=st&&(el<en||i===3),done=live&&el>=en&&i<3;
+    return `<div class="pr ${on?'on':''} ${done?'done':''}"><em>${a[5]}</em><div><b>${a[2]}</b> <span class="chip">${a[3]}</span><br><span class="muted small">${a[4]}</span></div><div class="pt"><b>${P[i]} min</b><small>${on?(el>=en?'over time':fmt(en-el)+' left'):fmt(st)+' – '+fmt(en)}</small></div></div>`}).join(''):'<p class="muted" style="margin:12px 0">We need at least 3 people for a call.</p>';
+  $$('#lens span').forEach(x=>x.classList.toggle('full',ok&&+x.dataset.n===bN))}
+$('#cStart').onclick=()=>{if(cRun){cAcc+=(Date.now()-cBase)/1000;cRun=false;clearInterval(cInt)}else{cBase=Date.now();cRun=true;cInt=setInterval(()=>drawBoard(),1000)}drawBoard()};
+$('#cReset').onclick=()=>{cRun=false;cAcc=0;clearInterval(cInt);drawBoard()};
+
+/* ---------- hat rotation demo ---------- */
+let present=MEMBERS.map(()=>true), yHost=MEMBERS.length-1;
+try{const b=JSON.parse(localStorage.getItem('sfpl.board')||'null');if(b&&Array.isArray(b.present)&&b.present.length===MEMBERS.length){present=b.present.map(Boolean);yHost=Math.min(Math.max(+b.yHost||0,0),MEMBERS.length-1)}}catch(e){}
+function nextPresent(from){for(let i=1;i<=MEMBERS.length;i++){const j=(from+i)%MEMBERS.length;if(present[j])return j}return -1}
+function drawHats(){
+  const n=present.filter(Boolean).length;
+  drawBoard(n);try{localStorage.setItem('sfpl.board',JSON.stringify({present,yHost}))}catch(e){}
+  $('#yHost').innerHTML=MEMBERS.map((m,i)=>`<option value="${i}" ${i===yHost?'selected':''}>${esc(m)}</option>`).join('');
+  const hat={};let msg='';
+  if(n>=3){const host=nextPresent(yHost);
+    if(n===3){hat[host]='🎤 Host + ⚖️ Balance Keeper';hat[nextPresent(host)]='🛡️ Language Guard'}
+    else{const bk=nextPresent(host),lg=nextPresent(bk);hat[host]='🎤 Host';hat[bk]='⚖️ Balance Keeper';hat[lg]='🛡️ Language Guard'}
+    const m1=(yHost+1)%MEMBERS.length;if(!present[m1])msg=MEMBERS[m1]+' missed a Host turn and will be Host at the next call they join.';
+  }else msg='Fewer than 3 people: no call today. The members who came do not get a miss.';
+  $('#here').innerHTML=MEMBERS.map((m,i)=>`<button class="pick ${hat[i]?'hat':''}" data-h="${i}" aria-pressed="${present[i]}">${esc(m)}${present[i]&&hat[i]?` <span class="hb">${hat[i]}</span>`:''}</button>`).join('');
+  $('#hatNote').textContent=msg;
+}
+$('#here').onclick=e=>{const b=e.target.closest('[data-h]');if(b){present[+b.dataset.h]=!present[+b.dataset.h];drawHats()}};
+$('#yHost').onchange=e=>{yHost=+e.target.value;drawHats()};
+drawHats();
+
+/* ---------- rule demo ---------- */
+const DAYS={s:['Mon','Tue','Wed','Thu','Fri','Sat'],c:['Mon','Wed','Fri','Mon','Wed','Fri','Mon','Wed','Fri','Mon','Wed','Fri']}, miss={s:[0,0,0,0,0,0],c:[0,0,0,0,0,0,0,0,0,0,0,0]};
+function drawSim(){
+  $$('.days').forEach(el=>{const k=el.dataset.k;el.innerHTML=DAYS[k].map((d,i)=>`<button class="day" data-i="${i}" aria-pressed="${!!miss[k][i]}" aria-label="${d}: ${miss[k][i]?'missed':'done'}">${d}<br>${miss[k][i]?'✗':'✓'}</button>`).join('')});
+  const s=miss.s.reduce((a,b)=>a+b,0), v=$('#verdict');
+  let run=0,cur=0;miss.c.forEach(x=>{cur=x?cur+1:0;run=Math.max(run,cur)});const tot=miss.c.reduce((a,b)=>a+b,0);
+  let cls='ok',t='Safe. Nothing missed.';
+  const outs=[s>=2?s+' missed proofs in one week':'',run>=3?run+' missed calls in a row':'',tot>=5?tot+' missed calls in one month':''].filter(Boolean);
+  const warns=[s===1?'1 missed proof this week':'',run===2?'2 missed calls in a row':'',tot===4?'4 missed calls this month':''].filter(Boolean);
+  if(outs.length){cls='bad';t='Out. '+outs.join(' and ')+'.'}
+  else if(warns.length){cls='warn';t='Warning. '+warns.join(' and ')+'. One more means out.'}
+  else if(tot){t='Safe. '+tot+' missed call'+(tot>1?'s':'')+' this month. We miss you when you are not there.'}
+  v.className='verdict '+cls;v.textContent=t}
+document.addEventListener('click',e=>{const b=e.target.closest('.day');if(!b)return;const k=b.parentNode.dataset.k,i=+b.dataset.i;miss[k][i]=miss[k][i]?0:1;drawSim()});
+drawSim();
+
+/* ---- today banner ---- */
+const MEET_URL="https://meet.google.com/zmm-sjav-ymn";
+function nextCall(now){for(let i=0;i<8;i++){const d=new Date(now);d.setDate(d.getDate()+i);d.setHours(21,0,0,0);if([1,3,5].includes(d.getDay())&&d.getTime()+45*60000>now.getTime())return d}}
+function drawToday(){const now=new Date(),c=nextCall(now),ms=c-now,live=ms<=0;
+  const d0=new Date(now);d0.setHours(0,0,0,0);const c0=new Date(c);c0.setHours(0,0,0,0);const dd=Math.round((c0-d0)/864e5);
+  const when=dd===0?'Today':dd===1?'Tomorrow':c.toLocaleDateString('en-US',{weekday:'long'});
+  const min=Math.ceil(ms/60000),h=Math.floor(min/60);
+  const inTxt=min<60?`Starts in ${min}m`:h<24?`Starts in ${h}h ${min%60}m`:`Starts in ${Math.floor(h/24)}d ${h%24}h`;
+  const study=now.getDay()===0?'Sunday is a free day. Rest well.':'Today is a study day. Ten minutes is enough.';
+  const all=PHRASES.flatMap(p=>p[1].map(x=>[p[0],x])),doy=Math.floor((now-new Date(now.getFullYear(),0,0))/864e5),ph=all[doy%all.length];
+  $('#today').innerHTML=`<div><div class="eyebrow">${live?'<span class="live"></span>Live now':'Next call'}</div><div class="tbig">${live?'The call is on. Join us!':when+' at 20:30'}</div><div class="muted small">${live?'':inTxt+' · '}${study}</div></div>
+   <div class="potd"><div class="eyebrow">Phrase of the day · ${ph[0].toLowerCase()}</div><div class="en">${ph[1]}</div></div>
+   <a class="btn pri" href="${MEET_URL}" target="_blank" rel="noopener">Join on Google Meet ↗</a>`}
+drawToday();setInterval(drawToday,30000);
+
+/* ---- week strip ---- */
+(()=>{const D=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],today=(new Date().getDay()+6)%7;
+  $('#week').innerHTML=D.map((d,i)=>`<div class="wd ${[0,2,4].includes(i)?'call':''} ${i===today?'today':''}" title="${i===today?'Today':''}"><b>${d}</b><span>${i===6?'😴':'📚'}</span><span>${[0,2,4].includes(i)?'🎥':''}</span></div>`).join('')})();
+
+/* ---- reveal on scroll ---- */
+if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target;el.classList.add('in');io.unobserve(el);setTimeout(()=>{el.style.transitionDelay=''},700)}),{threshold:.06});
+  $$('.page .card, #roleDocs details, #methods details').forEach(el=>{el.classList.add('rv');el.style.transitionDelay=Math.min([...el.parentNode.children].indexOf(el),5)*70+'ms';io.observe(el)});
+}
+
+go((location.hash||'#home').slice(1));
+})();
+</script>
+</body>
+</html>
